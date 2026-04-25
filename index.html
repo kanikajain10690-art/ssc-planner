@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SSC Notebook Work Planner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f5f0;min-height:100vh}
+.app{max-width:820px;margin:0 auto;padding:28px 20px}
+.hdr h1{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.hdr p{font-size:13px;color:#666;margin-bottom:20px}
+.khda{background:#EAF1F8;border:1px solid #B8D0E8;border-radius:10px;padding:12px 16px;margin-bottom:22px;font-size:12px;color:#1a4a6e;line-height:1.7}
+.khda strong{font-weight:600}
+.api-banner{background:#FFFBEA;border:1px solid #F0D060;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:12px;color:#6B4F00;line-height:1.7}
+.api-banner strong{font-weight:600;font-size:13px}
+.api-banner a{color:#1a4a6e;font-weight:600}
+.api-row{display:flex;gap:8px;margin-top:10px}
+.api-row input{flex:1;font-family:monospace;font-size:13px;padding:8px 11px;border:1px solid #e0d090;border-radius:7px;background:#fffdf0;outline:none}
+.api-save{padding:8px 16px;background:#1a1a1a;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.api-saved{background:#F0FAF3;border-color:#2D7D46;color:#1a4a2a}
+.tabs{display:flex;border:1px solid #e0e0d8;border-radius:9px;overflow:hidden;width:fit-content;margin-bottom:22px}
+.tab{padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;background:#fafaf8;color:#666;border:none;font-family:inherit;transition:all 0.15s}
+.tab.on{background:#1a1a1a;color:#fff}
+.tab:not(:last-child){border-right:1px solid #e0e0d8}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid #e0e0d8;border-radius:12px;padding:20px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:700;color:#1a1a1a;margin-bottom:16px;display:flex;align-items:center;gap:9px;text-transform:uppercase;letter-spacing:0.05em}
+.step-num{width:24px;height:24px;border-radius:50%;background:#1a1a1a;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+label{font-size:11px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px}
+input,select,textarea{font-family:inherit;font-size:14px;color:#1a1a1a;background:#fafaf8;border:1px solid #e0e0d8;border-radius:8px;padding:9px 12px;width:100%;outline:none;transition:border-color 0.15s}
+input:focus,select:focus,textarea:focus{border-color:#999;background:#fff}
+textarea{resize:vertical;line-height:1.6}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{margin-bottom:14px}
+.hint{font-size:11px;color:#999;margin-top:5px;line-height:1.5}
+.upload-zone{border:2px dashed #d0d0c8;border-radius:10px;padding:28px 20px;text-align:center;cursor:pointer;background:#fafaf8;transition:all 0.2s;position:relative;overflow:hidden}
+.upload-zone:hover{border-color:#999;background:#f0f0e8}
+.upload-zone.has-files{border-color:#2D7D46;background:#F0FAF3;border-style:solid}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:28px;margin-bottom:8px}
+.upload-title{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.upload-sub{font-size:12px;color:#666}
+.file-list{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.file-chip{background:#fff;border:1px solid #2D7D46;border-radius:20px;padding:4px 12px;font-size:12px;color:#1a4a2a;font-weight:500;display:flex;align-items:center;gap:6px}
+.file-chip button{background:none;border:none;cursor:pointer;color:#888;font-size:15px;line-height:1;padding:0}
+.or-div{display:flex;align-items:center;gap:10px;margin:16px 0}
+.or-div span{font-size:12px;color:#999;white-space:nowrap;font-weight:500}
+.or-div hr{flex:1;border:none;border-top:1px solid #e8e8e0}
+.class-block{border:1px solid #e0e0d8;border-radius:10px;margin-bottom:10px;overflow:hidden}
+.class-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fafaf8;cursor:pointer;border-bottom:1px solid transparent}
+.class-hdr.open{border-bottom-color:#e0e0d8}
+.class-hdr-left{display:flex;align-items:center;gap:10px}
+.cls-badge{background:#1a1a1a;color:#fff;border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap}
+.cls-title-input{font-family:inherit;font-size:13px;font-weight:500;color:#1a1a1a;background:transparent;border:none;outline:none;width:240px}
+.cls-title-input::placeholder{color:#aaa;font-weight:400}
+.caret{font-size:11px;color:#888;transition:transform 0.2s;user-select:none}
+.caret.open{transform:rotate(180deg)}
+.class-body{padding:16px;display:none}
+.class-body.open{display:block}
+.auto-note{display:inline-block;background:#F0FAF3;border:1px solid #2D7D46;color:#1a4a2a;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.group-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.gbox{border:1px solid #e0e0d8;border-radius:9px;padding:10px}
+.gbox-hdr{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.gdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.gdot-ha{background:#185FA5}.gdot-ma{background:#3B6D11}.gdot-la{background:#854F0B}
+.glabel{font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.04em}
+.task-list{display:flex;flex-direction:column;gap:3px}
+.tbtn{font-size:11px;padding:5px 8px;border:1px solid #e8e8e0;border-radius:6px;background:#fafaf8;color:#555;cursor:pointer;font-family:inherit;text-align:left;transition:all 0.12s;line-height:1.4}
+.tbtn:hover{border-color:#bbb;color:#1a1a1a;background:#f5f5f0}
+.tbtn.s-ha{border-color:#185FA5;color:#0C447C;background:#E6F1FB;font-weight:600}
+.tbtn.s-ma{border-color:#3B6D11;color:#27500A;background:#EAF3DE;font-weight:600}
+.tbtn.s-la{border-color:#854F0B;color:#633806;background:#FAEEDA;font-weight:600}
+.tcode{font-size:10px;font-weight:700;opacity:0.55;margin-right:3px}
+.conflict-msg{background:#FEF0EC;border:1px solid #F0A090;border-radius:7px;padding:7px 10px;font-size:11px;color:#8B2500;margin-top:6px;display:none}
+.pre-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.pbtn{font-size:11px;padding:6px 8px;border:1px solid #e8e8e0;border-radius:6px;background:#fafaf8;color:#555;cursor:pointer;font-family:inherit;text-align:center;transition:all 0.12s}
+.pbtn:hover{border-color:#bbb;color:#1a1a1a}
+.pbtn.pon{border-color:#534AB7;color:#3C3489;background:#EEEDFE;font-weight:600}
+.rmv-btn{font-size:11px;color:#888;background:#fff;border:1px solid #e0e0d8;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit}
+.rmv-btn:hover{color:#cc3300;border-color:#cc3300}
+.add-btn{width:100%;padding:11px;background:#fafaf8;border:1px dashed #ccc;border-radius:9px;font-size:13px;color:#666;cursor:pointer;font-family:inherit;margin-bottom:14px;transition:all 0.15s}
+.add-btn:hover{border-color:#999;color:#1a1a1a}
+.gen-btn{width:100%;padding:14px;background:#1a1a1a;border:none;border-radius:10px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.gen-btn:hover{background:#333}
+.gen-btn:active{transform:scale(0.99)}
+.gen-btn:disabled{background:#aaa;cursor:not-allowed}
+.output-section{margin-top:16px;display:none}
+.output-section.show{display:block}
+.out-loader{display:flex;align-items:center;gap:12px;padding:20px 0;color:#666;font-size:13px}
+.spinner{width:20px;height:20px;border:2px solid #e0e0d8;border-top-color:#1a1a1a;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.out-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#999;margin-bottom:8px}
+.out-box{background:#fafaf8;border:1px solid #e0e0d8;border-radius:10px;padding:20px;white-space:pre-wrap;font-family:'Georgia',serif;font-size:13.5px;line-height:2;color:#1a1a1a;max-height:70vh;overflow-y:auto}
+.out-actions{display:flex;gap:8px;margin-top:10px}
+.out-btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid #e0e0d8;background:#fff;color:#1a1a1a;transition:all 0.15s}
+.out-btn:hover{background:#f5f5f0;border-color:#bbb}
+.out-btn.dark{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.out-btn.dark:hover{background:#333}
+.error-box{background:#FEF0EC;border:1px solid #F0A090;border-radius:10px;padding:16px;font-size:13px;color:#8B2500;line-height:1.6}
+.tracker-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tracker-hdr h3{font-size:16px;font-weight:700}
+.clr-btn{font-size:12px;background:none;border:1px solid #e0e0d8;border-radius:6px;padding:5px 12px;cursor:pointer;font-family:inherit;color:#666}
+.clr-btn:hover{border-color:#cc3300;color:#cc3300}
+.ptable-wrap{background:#fff;border:1px solid #e0e0d8;border-radius:12px;overflow:hidden;overflow-x:auto}
+.ptable{width:100%;border-collapse:collapse;font-size:12px}
+.ptable th{text-align:left;padding:9px 12px;font-weight:700;font-size:11px;color:#666;background:#fafaf8;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid #e0e0d8}
+.ptable td{padding:9px 12px;border-bottom:1px solid #f0f0e8;color:#1a1a1a;vertical-align:middle}
+.ptable tr:last-child td{border-bottom:none}
+.ptable tr:hover td{background:#fafaf8}
+.bha{background:#E6F1FB;color:#0C447C;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bma{background:#EAF3DE;color:#27500A;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bla{background:#FAEEDA;color:#633806;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bauto{background:#f0f0e8;color:#888;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.empty-state{text-align:center;padding:48px;color:#aaa;font-size:13px}
+.heat-card{background:#fff;border:1px solid #e0e0d8;border-radius:12px;padding:20px;margin-top:14px}
+.heat-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px}
+.heat-labels,.heat-cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.hl{font-size:10px;color:#aaa;text-align:center;font-weight:700}
+.hc{padding:7px 2px;border-radius:5px;text-align:center;font-size:10px;font-weight:700;border:1px solid #e8e8e0;background:#fafaf8;color:#ccc}
+.hc.uha{background:#B5D4F4;border-color:#185FA5;color:#0C447C}
+.hc.uma{background:#C0DD97;border-color:#3B6D11;color:#27500A}
+.hc.ula{background:#FAC775;border-color:#854F0B;color:#633806}
+.hc.uall{background:#CECBF6;border-color:#534AB7;color:#3C3489}
+.legend{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:#666}
+.ld{width:10px;height:10px;border-radius:2px}
+@media(max-width:600px){.r2,.group-grid,.pre-grid{grid-template-columns:1fr}.app{padding:16px 12px}.hdr h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+<h1>SSC Notebook Work Planner</h1>
+<p>Upload chapter pages or paste text. Every class gets complete KHDA-aligned notebook work. Powered by Google Gemini (free).</p>
+</div>
+<div class="khda"><strong>KHDA standards met every class:</strong> Visible LOs and success criteria. Differentiation by task type across HA, MA, LA. Pre-assessment links prior knowledge. Exit ticket shows progress. Language matches the textbook exactly.</div>
+<div class="api-banner" id="apiBanner">
+<strong>One-time setup: Add your free Gemini API key</strong><br/>
+Go to <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>, sign in with your Google account, click Get API Key, then Create API Key. Free forever, no credit card needed.
+<div class="api-row"><input type="password" id="apiInput" placeholder="Paste your Gemini API key here..."/><button class="api-save" onclick="saveKey()">Save key</button></div>
+</div>
+<div class="tabs">
+<button class="tab on" onclick="go('planner')">Chapter planner</button>
+<button class="tab" onclick="go('tracker')">Progression tracker</button>
+</div>
+<div id="pg-planner" class="page active">
+<div class="card">
+<div class="card-title"><div class="step-num">1</div>Chapter details</div>
+<div class="r2">
+<div class="fg"><label>Grade</label><select id="grade"><option value="">Select grade</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select></div>
+<div class="fg"><label>Subject</label><select id="subject"><option value="">Select subject</option><option>History</option><option>Geography</option><option>Political Science / Civics</option><option>Economics</option><option>Sociology</option><option>Environmental Studies</option></select></div>
+</div>
+<div class="fg"><label>Chapter name</label><input type="text" id="chapter" placeholder="e.g. Nationalism in India, Resources and Development, Federalism..."/></div>
+</div>
+<div class="card">
+<div class="card-title"><div class="step-num">2</div>Upload chapter content</div>
+<div class="upload-zone" id="dropZone">
+<input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.webp" onchange="handleFiles(event)"/>
+<div class="upload-icon">+</div>
+<div class="upload-title">Upload textbook pages or photos</div>
+<div class="upload-sub">JPG, PNG or WEBP. Take a photo of your textbook pages and upload here.</div>
+<div class="file-list" id="fileList"></div>
+</div>
+<div class="or-div"><hr/><span>OR</span><hr/></div>
+<div class="fg"><label>Paste chapter text</label><textarea id="pasteText" rows="8" placeholder="Paste NCERT text, definitions, sub-headings, key points here. Gemini will use only this text and match its language exactly. The more you paste the better."></textarea><div class="hint">You can use both upload and paste together for best results.</div></div>
+</div>
+<div class="card">
+<div class="card-title"><div class="step-num">3</div>Set up classes</div>
+<p style="font-size:12px;color:#666;margin-bottom:16px;line-height:1.7">Add one block per class. Set the sub-topic for each. Task types are <strong>optional</strong>. Leave blank and Gemini auto-assigns three different best-fit types.</p>
+<div id="classes-wrap"></div>
+<button class="add-btn" onclick="addClass()">+ Add another class</button>
+</div>
+<div class="card">
+<div class="card-title"><div class="step-num">4</div>Generate</div>
+<div class="fg"><label>Which class to generate?</label><select id="which"><option value="all">All classes</option></select></div>
+<div class="hint" style="margin-bottom:16px">Generate all at once to plan the full chapter, or pick one class to generate just for today.</div>
+<button class="gen-btn" id="genBtn" onclick="generate()">Generate notebook work</button>
+<div class="output-section" id="outputSection">
+<div class="out-loader" id="outLoader" style="display:none"><div class="spinner"></div><span>Generating notebook work. This takes about 20 to 30 seconds...</span></div>
+<div id="errorBox" style="display:none"></div>
+<div id="resultWrap" style="display:none">
+<div class="out-label">Notebook work output</div>
+<div class="out-box" id="outBox"></div>
+<div class="out-actions">
+<button class="out-btn dark" onclick="copyOut()">Copy all</button>
+<button class="out-btn" onclick="downloadOut()">Download</button>
+<button class="out-btn" onclick="clearOut()">Clear</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="pg-tracker" class="page">
+<div class="tracker-hdr"><h3>Lesson history</h3><button class="clr-btn" onclick="clearH()">Clear all</button></div>
+<div class="ptable-wrap"><div id="histWrap"></div></div>
+<div class="heat-card">
+<div class="heat-title">Task type coverage across all classes</div>
+<div class="heat-labels" id="heatLabels"></div>
+<div class="heat-cells" id="heatCells" style="margin-top:5px"></div>
+<div class="legend">
+<div class="li"><div class="ld" style="background:#B5D4F4;border:1px solid #185FA5"></div>HA used</div>
+<div class="li"><div class="ld" style="background:#C0DD97;border:1px solid #3B6D11"></div>MA used</div>
+<div class="li"><div class="ld" style="background:#FAC775;border:1px solid #854F0B"></div>LA used</div>
+<div class="li"><div class="ld" style="background:#CECBF6;border:1px solid #534AB7"></div>All three</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+const TASKS=[{id:'A',label:'Critical Thinking'},{id:'B',label:'Answer Writing'},{id:'C',label:'Long Answer'},{id:'D',label:'Map Work'},{id:'E',label:'Visual Analysis'},{id:'F',label:'Assertion-Reason'},{id:'G',label:'Source-Based'},{id:'H',label:'UAE Link'},{id:'I',label:'Real-Life Learning'},{id:'J',label:'Graphic Organiser'}];
+const PRE=['KWL Chart','A-Z Brainstorm','Agree / Disagree','5-8 MCQs','Concept Sketch','Word Association'];
+let classCount=0;const CD={};const uploadedFiles=[];let lastOutput='';
+function saveKey(){const k=document.getElementById('apiInput').value.trim();if(!k){alert('Please paste your Gemini API key.');return;}localStorage.setItem('gk',k);document.getElementById('apiInput').value='';const b=document.getElementById('apiBanner');b.classList.add('api-saved');b.innerHTML='<strong>Gemini API key saved.</strong> You are ready to generate. Key is stored in this browser only. <span style="cursor:pointer;text-decoration:underline;color:#666" onclick="resetKey()">Change key</span>';}
+function getKey(){return localStorage.getItem('gk')||'';}
+function resetKey(){const b=document.getElementById('apiBanner');b.classList.remove('api-saved');b.innerHTML='<strong>Update your Gemini API key</strong><br/>Paste your new key below.<div class="api-row"><input type="password" id="apiInput" placeholder="Paste your Gemini API key..."/><button class="api-save" onclick="saveKey()">Save key</button></div>';}
+(function(){if(getKey()){const b=document.getElementById('apiBanner');b.classList.add('api-saved');b.innerHTML='<strong>Gemini API key saved.</strong> You are ready to generate. <span style="cursor:pointer;text-decoration:underline;color:#666" onclick="resetKey()">Change key</span>';}})();
+function go(p){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',['planner','tracker'][i]===p));document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('active'));document.getElementById('pg-'+p).classList.add('active');if(p==='tracker')renderTracker();}
+function handleFiles(e){Array.from(e.target.files).forEach(f=>{const reader=new FileReader();reader.onload=ev=>{uploadedFiles.push({name:f.name,type:f.type,b64:ev.target.result.split(',')[1]});renderFiles();};reader.readAsDataURL(f);});}
+function renderFiles(){document.getElementById('fileList').innerHTML=uploadedFiles.map((f,i)=>`<div class="file-chip">${f.name}<button onclick="removeFile(${i})">x</button></div>`).join('');document.getElementById('dropZone').classList.toggle('has-files',uploadedFiles.length>0);}
+function removeFile(i){uploadedFiles.splice(i,1);renderFiles();}
+function addClass(){classCount++;const id='c'+classCount;CD[id]={sel:{ha:null,ma:null,la:null},pre:null};const wrap=document.getElementById('classes-wrap');const div=document.createElement('div');div.className='class-block';div.id='cb-'+id;
+div.innerHTML=`<div class="class-hdr open" id="hdr-${id}" onclick="toggleC('${id}')"><div class="class-hdr-left"><span class="cls-badge">Class ${classCount}</span><input class="cls-title-input" id="ctitle-${id}" placeholder="Sub-topic for this class..." onclick="event.stopPropagation()"/></div><div style="display:flex;align-items:center;gap:8px"><button class="rmv-btn" onclick="event.stopPropagation();removeC('${id}')">Remove</button><span class="caret open" id="caret-${id}">v</span></div></div>
+<div class="class-body open" id="body-${id}"><div class="r2" style="margin-bottom:14px"><div><label>Sub-topic this class</label><input type="text" id="sub-${id}" placeholder="e.g. Causes of Non-Cooperation Movement..."/></div><div><label>Previous class topic</label><input type="text" id="prev-${id}" placeholder="For pre-assessment link..."/></div></div>
+<label style="margin-bottom:6px">Pre-assessment format <span style="font-size:10px;color:#bbb;font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+<div class="pre-grid" id="pre-${id}">${PRE.map(p=>`<button class="pbtn" onclick="pickPre('${id}','${p}',this)">${p}</button>`).join('')}</div>
+<label style="margin-top:12px;margin-bottom:6px">Task type per group <span style="font-size:10px;color:#bbb;font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+<div class="auto-note">Auto-assign on. Select only to override.</div>
+<div class="group-grid">${['ha','ma','la'].map(g=>`<div class="gbox"><div class="gbox-hdr"><div class="gdot gdot-${g}"></div><span class="glabel">${g.toUpperCase()} ${g==='ha'?'Ketchup':g==='ma'?'Mayo':'Mustard'}</span></div><div class="task-list" id="t${g}-${id}">${TASKS.map(t=>`<button class="tbtn" onclick="pickTask('${id}','${g}','${t.id}',this)"><span class="tcode">${t.id}</span>${t.label}</button>`).join('')}</div></div>`).join('')}</div>
+<div class="conflict-msg" id="conf-${id}">Two groups have the same task type. Please choose different types.</div>
+<div class="fg" style="margin-top:12px"><label>Extra notes <span style="font-size:10px;color:#bbb;font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label><input type="text" id="notes-${id}" placeholder="Exam focus, specific section, class context..."/></div></div>`;
+wrap.appendChild(div);updateWhich();}
+function toggleC(id){const b=document.getElementById('body-'+id),h=document.getElementById('hdr-'+id),c=document.getElementById('caret-'+id);const o=b.classList.toggle('open');h.classList.toggle('open',o);c.classList.toggle('open',o);}
+function removeC(id){document.getElementById('cb-'+id).remove();delete CD[id];updateWhich();}
+function pickPre(id,val,btn){document.getElementById('pre-'+id).querySelectorAll('.pbtn').forEach(b=>b.classList.remove('pon'));if(CD[id].pre===val){CD[id].pre=null;return;}btn.classList.add('pon');CD[id].pre=val;}
+function pickTask(id,g,val,btn){document.getElementById('t'+g+'-'+id).querySelectorAll('.tbtn').forEach(b=>b.classList.remove('s-ha','s-ma','s-la'));if(CD[id].sel[g]===val){CD[id].sel[g]=null;checkConflict(id);return;}CD[id].sel[g]=val;btn.classList.add('s-'+g);checkConflict(id);}
+function checkConflict(id){const v=Object.values(CD[id].sel).filter(Boolean);document.getElementById('conf-'+id).style.display=(v.length!==new Set(v).size)?'block':'none';}
+function updateWhich(){const s=document.getElementById('which');s.innerHTML='<option value="all">All classes</option>';Object.keys(CD).forEach((id,i)=>{const t=document.getElementById('ctitle-'+id)?.value||'';const o=document.createElement('option');o.value=id;o.textContent='Class '+(i+1)+(t?' - '+t:'');s.appendChild(o);});}
+function getH(){try{return JSON.parse(localStorage.getItem('ssc_hist')||'[]');}catch{return[];}}
+function saveH(h){try{localStorage.setItem('ssc_hist',JSON.stringify(h));}catch{}}
+function clearH(){if(confirm('Clear all lesson history?')){saveH([]);renderTracker();}}
+function renderTracker(){const h=getH();const wrap=document.getElementById('histWrap');if(!h.length){wrap.innerHTML='<div class="empty-state">No notebook work generated yet.</div>';}else{wrap.innerHTML=`<table class="ptable"><thead><tr><th>Date</th><th>Chapter</th><th>Grade</th><th>Class</th><th>Focus</th><th>HA</th><th>MA</th><th>LA</th></tr></thead><tbody>${h.map(e=>`<tr><td style="white-space:nowrap">${e.date}</td><td style="font-weight:600">${e.chapter}</td><td>${e.grade}</td><td>${e.cls}</td><td style="font-size:11px;color:#777">${e.focus||''}</td><td><span class="${e.ha?'bha':'bauto'}">${e.ha||'auto'}</span></td><td><span class="${e.ma?'bma':'bauto'}">${e.ma||'auto'}</span></td><td><span class="${e.la?'bla':'bauto'}">${e.la||'auto'}</span></td></tr>`).join('')}</tbody></table>`;}
+const uha=new Set(),uma=new Set(),ula=new Set();h.forEach(e=>{if(e.ha)uha.add(e.ha);if(e.ma)uma.add(e.ma);if(e.la)ula.add(e.la);});
+document.getElementById('heatLabels').innerHTML=TASKS.map(t=>`<div class="hl">${t.id}</div>`).join('');
+document.getElementById('heatCells').innerHTML=TASKS.map(t=>{const ha=uha.has(t.id),ma=uma.has(t.id),la=ula.has(t.id);let c='hc';if(ha&&ma&&la)c+=' uall';else if(ha)c+=' uha';else if(ma)c+=' uma';else if(la)c+=' ula';return `<div class="${c}" title="${t.label}">${t.id}</div>`;}).join('');}
+function copyOut(){navigator.clipboard.writeText(lastOutput).then(()=>alert('Copied to clipboard.'));}
+function downloadOut(){const a=document.createElement('a');const ch=document.getElementById('chapter').value||'notebook-work';a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lastOutput);a.download=ch.replace(/\s+/g,'-').toLowerCase()+'.txt';a.click();}
+function clearOut(){document.getElementById('outBox').textContent='';document.getElementById('resultWrap').style.display='none';document.getElementById('outputSection').classList.remove('show');lastOutput='';}
+function showError(msg){const eb=document.getElementById('errorBox');eb.innerHTML=`<div class="error-box">${msg}</div>`;eb.style.display='block';}
+async function generate(){
+const key=getKey();if(!key){alert('Please save your Gemini API key first. See the box at the top.');return;}
+const grade=document.getElementById('grade').value;const subject=document.getElementById('subject').value;const chapter=document.getElementById('chapter').value.trim();const pasteText=document.getElementById('pasteText').value.trim();const which=document.getElementById('which').value;const ids=Object.keys(CD);
+if(!grade||!subject||!chapter){alert('Please fill in Grade, Subject, and Chapter name.');return;}
+if(!ids.length){alert('Please add at least one class.');return;}
+if(!pasteText&&!uploadedFiles.length){alert('Please upload chapter pages or paste chapter text. Output must be grounded in your actual content.');return;}
+for(const id of ids){const v=Object.values(CD[id].sel).filter(Boolean);if(v.length&&v.length!==new Set(v).size){alert('A class has duplicate task types. Please fix before generating.');return;}}
+const btn=document.getElementById('genBtn');const outSec=document.getElementById('outputSection');const loader=document.getElementById('outLoader');const errBox=document.getElementById('errorBox');const resultWrap=document.getElementById('resultWrap');
+btn.disabled=true;btn.textContent='Generating...';outSec.classList.add('show');loader.style.display='flex';errBox.style.display='none';resultWrap.style.display='none';
+const toGen=which==='all'?ids:[which];const allIds=ids;
+const chapterContext=allIds.map((id,i)=>{const t=document.getElementById('ctitle-'+id)?.value||'';const s=document.getElementById('sub-'+id)?.value||'';return `Class ${i+1}${t?' - '+t:''}${s?': '+s:''}`;}).join('\n');
+const classDetails=toGen.map(id=>{const n=allIds.indexOf(id)+1;const cd=CD[id];const f=document.getElementById('ctitle-'+id)?.value||'';const s=document.getElementById('sub-'+id)?.value||'';const p=document.getElementById('prev-'+id)?.value||'';const nt=document.getElementById('notes-'+id)?.value||'';
+const pre=cd.pre||'auto-rotate, do not repeat same format across classes';
+const haT=cd.sel.ha?cd.sel.ha+' ('+TASKS.find(t=>t.id===cd.sel.ha).label+')':'auto-select best type from A to J';
+const maT=cd.sel.ma?cd.sel.ma+' ('+TASKS.find(t=>t.id===cd.sel.ma).label+')':'auto-select, must differ from HA and LA';
+const laT=cd.sel.la?cd.sel.la+' ('+TASKS.find(t=>t.id===cd.sel.la).label+')':'auto-select, must differ from HA and MA';
+return `CLASS ${n}${f?' - '+f:''}\nSub-topic: ${s||'general chapter introduction'}\nPrevious class: ${p||'first class'}\nPre-assessment: ${pre}\nHA task: ${haT}\nMA task: ${maT}\nLA task: ${laT}${nt?'\nNotes: '+nt:''}`;}).join('\n\n');
+const promptText=`You are an experienced CBSE SSC teacher creating STUDENT NOTEBOOK WORK. This is what students write in their exercise books during class. Not a lesson plan.\n\nCRITICAL: Use ONLY content, language, vocabulary, terms, and facts from the chapter material provided. Do not add any outside information. Match textbook wording exactly.\n\nCHAPTER: ${chapter}\nGRADE: ${grade}\nSUBJECT: ${subject}\n\nCHAPTER STRUCTURE:\n${chapterContext}\n\nCLASSES TO GENERATE:\n${classDetails}\n\nTASK TYPES:\nA = Critical Thinking: cause-effect, what-if, rank and justify, compare viewpoints\nB = Answer Writing Skills: scaffold, error correction, structured paragraphs\nC = Long Answer Development: expand, compare, keyword-based writing\nD = Map Work: label, shade, analyse maps\nE = Visual Analysis: observe, interpret, infer from image or source\nF = Assertion-Reason: MCQ pairs\nG = Source-Based: CBSE format 1+1+2 marks\nH = UAE Link: connect to UAE context\nI = Real-Life Learning: apply to real world\nJ = Graphic Organiser: timeline, mind map, Venn diagram, flowchart\n\nFOR EACH CLASS OUTPUT THIS EXACT FORMAT:\n\n================================================\nCLASS [NUMBER] NOTEBOOK WORK\n${chapter} | [Sub-topic]\n================================================\n\nPRE-ASSESSMENT\nFormat: [name]\n[Quick task, 3-5 mins, links to previous class]\n\n------------------------------------------------\nLEARNING OBJECTIVES\nBy the end of this class, students will be able to:\n1. [SMART objective using: analyze, examine, compare, justify, or evaluate]\n2. [Second SMART objective for ${grade}]\n\n------------------------------------------------\nKEYWORD TASK\nFormat: [chosen format]\nTerms: [2-5 terms from chapter only]\n[Task instructions]\n\n------------------------------------------------\nMAIN TASK\n\nHA - Ketchup | Task type: [Letter and name]\n[Full task. Highest demand. No scaffold. Chapter content only.]\n\nMA - Mayo | Task type: [Letter and name]\n[Full task. Different type from HA. Moderate demand. Chapter content only.]\n\nLA - Mustard | Task type: [Letter and name]\n[Full task. Different type from HA and MA. Clear scaffold. Chapter content only.]\n\n------------------------------------------------\nEXIT TICKET\n[One question. 1-2 line response. Reflective. Linked to this class.]\n\n------------------------------------------------\nSUCCESSS CRITERIA\nI can ...\nI can ...\nI can ...\n[3-4 statements aligned to LOs]\n\n================================================\n\nRULES: No em dashes. No AI tone. Human teacher voice. NCERT language. CBSE format. HA, MA, LA get completely different task types on same concept. All facts from uploaded content only. Grade-appropriate for ${grade}. Clear divider between classes.`;
+const parts=[];
+if(uploadedFiles.length>0){uploadedFiles.forEach(f=>{parts.push({inlineData:{mimeType:f.type.startsWith('image/')?f.type:'image/jpeg',data:f.b64}});});}
+if(pasteText){parts.push({text:'CHAPTER CONTENT (use only this):\n\n'+pasteText+'\n\n'+promptText});}else{parts.push({text:promptText});}
+try{
+const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{maxOutputTokens:8192,temperature:0.4}})});
+const data=await res.json();
+if(data.error){loader.style.display='none';showError('<strong>API Error:</strong> '+data.error.message+'<br/><br/>Check your API key is correct. Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>');btn.disabled=false;btn.textContent='Generate notebook work';return;}
+lastOutput=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+if(!lastOutput){loader.style.display='none';showError('No output received. Please try again.');btn.disabled=false;btn.textContent='Generate notebook work';return;}
+const h=getH();toGen.forEach(id=>{const n=allIds.indexOf(id)+1;const f=document.getElementById('ctitle-'+id)?.value||'';const cd=CD[id];h.unshift({date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),chapter,grade,subject,cls:'Class '+n,focus:f,ha:cd.sel.ha||null,ma:cd.sel.ma||null,la:cd.sel.la||null});});saveH(h.slice(0,100));
+loader.style.display='none';document.getElementById('outBox').textContent=lastOutput;resultWrap.style.display='block';resultWrap.scrollIntoView({behavior:'smooth',block:'start'});
+}catch(err){loader.style.display='none';showError('Something went wrong. Check your internet connection and try again. Error: '+err.message);}
+btn.disabled=false;btn.textContent='Generate notebook work';}
+addClass();
+</script>
+</body>
+</html>
